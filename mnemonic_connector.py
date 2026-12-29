@@ -82,14 +82,21 @@ class MnemonicConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -124,13 +131,17 @@ class MnemonicConnector(BaseConnector):
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
-    def _make_rest_call(self, endpoint, action_result, headers=None, params=None, data=None, method="get"):
+    def _make_rest_call(
+        self, endpoint, action_result, headers=None, params=None, data=None, method="get"
+    ):
         resp_json = None
 
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         url = self._base_url + endpoint
@@ -138,7 +149,12 @@ class MnemonicConnector(BaseConnector):
         try:
             r = request_func(url, data=data, headers=headers, params=params, timeout=20)
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"
+                ),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -146,10 +162,14 @@ class MnemonicConnector(BaseConnector):
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        self.save_progress(f"Querying a domain to test connectivity to {self._base_url}/{self._domain} ")
+        self.save_progress(
+            f"Querying a domain to test connectivity to {self._base_url}/{self._domain} "
+        )
 
         # make rest call
-        ret_val, _response = self._make_rest_call(f"/{self._domain}", action_result, params={"limit": 1, "offset": 0})
+        ret_val, _response = self._make_rest_call(
+            f"/{self._domain}", action_result, params={"limit": 1, "offset": 0}
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -225,7 +245,9 @@ class MnemonicConnector(BaseConnector):
             message = ""
 
         if data is None:
-            return action_result.set_status(phantom.APP_SUCCESS, "No data returned. {}".format(message if message else ""))
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "No data returned. {}".format(message if message else "")
+            )
 
         if type(data) != list:
             data = [data]
@@ -303,7 +325,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -321,7 +345,11 @@ if __name__ == "__main__":
     if username and password:
         try:
             print("Accessing the Login page")
-            r = requests.get(f"{BaseConnector._get_phantom_base_url()}login", verify=verify, timeout=DEFAULT_TIMEOUT)
+            r = requests.get(
+                f"{BaseConnector._get_phantom_base_url()}login",
+                verify=verify,
+                timeout=DEFAULT_TIMEOUT,
+            )
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
@@ -335,7 +363,11 @@ if __name__ == "__main__":
 
             print("Logging into Platform to get the session id")
             r2 = requests.post(
-                f"{BaseConnector._get_phantom_base_url()}login", verify=verify, timeout=DEFAULT_TIMEOUT, data=data, headers=headers
+                f"{BaseConnector._get_phantom_base_url()}login",
+                verify=verify,
+                timeout=DEFAULT_TIMEOUT,
+                data=data,
+                headers=headers,
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
