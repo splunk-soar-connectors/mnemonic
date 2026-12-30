@@ -25,7 +25,7 @@ from bs4 import BeautifulSoup
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from mnemonic_consts import *
+import mnemonic_consts as consts
 
 
 class RetVal(tuple):
@@ -174,28 +174,32 @@ class MnemonicConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
             # so just return from here
-            self.save_progress(MNEMONIC_ERR_TEST_CONNECTIVITY)
+            self.save_progress(consts.MNEMONIC_ERR_TEST_CONNECTIVITY)
             return action_result.get_status()
 
-        self.save_progress(MNEMONIC_SUCCESS_TEST_CONNECTIVITY)
+        self.save_progress(consts.MNEMONIC_SUCCESS_TEST_CONNECTIVITY)
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def _parse_range(self, min_max, action_result):
         try:
             mini, maxi = (int(x) for x in min_max.split("-"))
         except:
-            return RetVal3(action_result.set_status(phantom.APP_ERROR, MNEMONIC_ERR_PARSE_RANGE))
+            return RetVal3(
+                action_result.set_status(phantom.APP_ERROR, consts.MNEMONIC_ERR_PARSE_RANGE)
+            )
 
         if (mini < 0) or (maxi < 0):
             return RetVal3(
                 action_result.set_status(
                     phantom.APP_ERROR,
-                    MNEMONIC_ERR_INVALID_OFFSET_RANGE,
+                    consts.MNEMONIC_ERR_INVALID_OFFSET_RANGE,
                 )
             )
 
         if mini > maxi:
-            return RetVal3(action_result.set_status(phantom.APP_ERROR, MNEMONIC_ERR_INVALID_RANGE))
+            return RetVal3(
+                action_result.set_status(phantom.APP_ERROR, consts.MNEMONIC_ERR_INVALID_RANGE)
+            )
 
         limit = maxi - mini
 
@@ -214,7 +218,7 @@ class MnemonicConnector(BaseConnector):
 
         domain = param["domain"]
 
-        min_max = param.get("range", MNEMONIC_DEFAULT_RANGE)
+        min_max = param.get("range", consts.MNEMONIC_DEFAULT_RANGE)
 
         ret_val, offset, limit = self._parse_range(min_max, action_result)
 
@@ -301,7 +305,7 @@ class MnemonicConnector(BaseConnector):
         # that needs to be accessed across actions
         self._state = self.load_state()
 
-        self._base_url = MNEMONIC_BASE_URL
+        self._base_url = consts.MNEMONIC_BASE_URL
 
         self._domain = config.get("domain", "phantom.us")
 
@@ -348,7 +352,7 @@ if __name__ == "__main__":
             r = requests.get(
                 f"{BaseConnector._get_phantom_base_url()}login",
                 verify=verify,
-                timeout=DEFAULT_TIMEOUT,
+                timeout=consts.DEFAULT_TIMEOUT,
             )
             csrftoken = r.cookies["csrftoken"]
 
@@ -365,7 +369,7 @@ if __name__ == "__main__":
             r2 = requests.post(
                 f"{BaseConnector._get_phantom_base_url()}login",
                 verify=verify,
-                timeout=DEFAULT_TIMEOUT,
+                timeout=consts.DEFAULT_TIMEOUT,
                 data=data,
                 headers=headers,
             )
