@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 2.0.10 <br>
 Product Vendor: Mnemonic <br>
 Product Name: Passive DNS <br>
-Minimum Product Version: 5.1.0
+Minimum Product Version: 7.0.0
 
 This app integrates with the Mnemonic Passive DNS API to implement investigative actions
 

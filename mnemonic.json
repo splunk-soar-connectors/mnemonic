@@ -14,8 +14,8 @@
     "app_version": "2.0.10",
     "utctime_updated": "2026-07-20T18:31:34.440024Z",
     "package_name": "phantom_mnemonic",
-    "min_phantom_version": "5.1.0",
-    "python_version": "3.9, 3.13",
+    "min_phantom_version": "7.0.0",
+    "python_version": "3.13",
     "fips_compliant": true,
     "app_wizard_version": "1.0.0",
     "latest_tested_versions": [
@@ -244,9 +244,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": []
-    },
     "pip313_dependencies": {
         "wheel": []
     }
