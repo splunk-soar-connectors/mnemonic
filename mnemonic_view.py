@@ -1,4 +1,4 @@
-# File: mnemonic_view.py
+# This source file is mnemonic_view.py.
 #
 # Copyright (c) 2017-2026 Splunk Inc.
 #
