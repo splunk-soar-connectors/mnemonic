@@ -68,7 +68,7 @@ class MnemonicConnector(BaseConnector):
             split_lines = error_text.split("\n")
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = "\n".join(split_lines)
-        except:
+        except BaseException:
             error_text = "Cannot parse error details"
 
         message = f"Status Code: {status_code}. Data from server:\n{error_text}\n"
@@ -183,7 +183,7 @@ class MnemonicConnector(BaseConnector):
     def _parse_range(self, min_max, action_result):
         try:
             mini, maxi = (int(x) for x in min_max.split("-"))
-        except:
+        except BaseException:
             return RetVal3(
                 action_result.set_status(phantom.APP_ERROR, consts.MNEMONIC_ERR_PARSE_RANGE)
             )
@@ -245,7 +245,7 @@ class MnemonicConnector(BaseConnector):
 
         try:
             message = response["messages"][0]["messageTemplate"]
-        except:
+        except BaseException:
             message = ""
 
         if data is None:
@@ -261,13 +261,13 @@ class MnemonicConnector(BaseConnector):
                 curr_item["lastSeenTimestampString"] = time.strftime(
                     "%Y-%m-%d %H:%M:%S %Z", time.localtime(curr_item["lastSeenTimestamp"] / 1000)
                 )
-            except:
+            except BaseException:
                 pass
             try:
                 curr_item["firstSeenTimestampString"] = time.strftime(
                     "%Y-%m-%d %H:%M:%S %Z", time.localtime(curr_item["firstSeenTimestamp"] / 1000)
                 )
-            except:
+            except BaseException:
                 pass
 
             action_result.add_data(curr_item)
@@ -277,7 +277,7 @@ class MnemonicConnector(BaseConnector):
 
         try:
             summary["total_items"] = response.get("count")
-        except:
+        except BaseException:
             pass
 
         return action_result.set_status(phantom.APP_SUCCESS)
